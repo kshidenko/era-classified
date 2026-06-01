@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E.R.A. — CLASSIFIED NETWORK</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#000;color:#cc00ff;font-family:'VT323',monospace;font-size:18px;min-height:100vh;overflow-x:hidden;}
+.glitch-overlay{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:998;}
+.scanline{position:fixed;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.15) 2px,rgba(0,0,0,0.15) 4px);pointer-events:none;z-index:999;}
+@keyframes glitch{0%,90%,100%{transform:none;opacity:1}91%{transform:skewX(5deg);opacity:0.8}92%{transform:skewX(-3deg)}93%{transform:none}}
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:0.92}75%{opacity:0.95}}
+body{animation:flicker 4s infinite;}
+
+/* GATE */
+#gate{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;position:relative;}
+#gate::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at center,rgba(100,0,150,0.1) 0%,transparent 70%);pointer-events:none;}
+.era-logo{font-size:5em;margin-bottom:10px;filter:drop-shadow(0 0 20px #cc00ff);animation:glitch 5s infinite;}
+#gate h2{font-size:2.5em;letter-spacing:8px;text-shadow:0 0 20px #cc00ff;margin-bottom:5px;}
+#gate .tagline{color:#660088;letter-spacing:4px;margin-bottom:5px;font-size:0.95em;}
+#gate .hello{color:#440066;font-size:0.9em;letter-spacing:2px;margin-bottom:8px;}
+#gate .warning-text{color:#440033;font-size:0.8em;margin-bottom:25px;max-width:400px;line-height:1.5;}
+#gate input{background:#000;border:1px solid #cc00ff;color:#cc00ff;font-family:'VT323',monospace;font-size:1.4em;padding:10px 20px;width:300px;text-align:center;outline:none;letter-spacing:4px;text-shadow:0 0 8px #cc00ff;}
+#gate input:focus{box-shadow:0 0 15px #cc00ff;}
+#gate button{margin-top:15px;background:#cc00ff;color:#000;font-family:'VT323',monospace;font-size:1.4em;padding:10px 40px;border:none;cursor:pointer;letter-spacing:3px;text-shadow:none;}
+#gate button:hover{background:#aa00dd;}
+#gate .err{color:#ff0055;margin-top:10px;display:none;text-shadow:0 0 8px #ff0055;}
+#gate .attempts{color:#440066;font-size:0.8em;margin-top:8px;}
+
+/* MAIN */
+#main{display:none;}
+header{border-bottom:2px solid #cc00ff;padding:15px 25px;background:rgba(100,0,150,0.05);display:flex;justify-content:space-between;align-items:center;}
+header h1{font-size:1.6em;letter-spacing:5px;text-shadow:0 0 10px #cc00ff;}
+header .hinfo{color:#660088;font-size:0.85em;text-align:right;}
+.content{padding:25px;}
+.section{margin-bottom:35px;}
+.section-hdr{font-size:1.4em;letter-spacing:5px;border-bottom:1px solid #440066;padding-bottom:8px;margin-bottom:15px;color:#cc00ff;}
+.file-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+.file{border:1px solid #440066;padding:15px;cursor:pointer;transition:all 0.2s;position:relative;}
+.file:hover{border-color:#cc00ff;background:rgba(150,0,200,0.05);box-shadow:0 0 10px rgba(150,0,200,0.2);}
+.file .file-tag{font-size:0.75em;color:#660088;margin-bottom:5px;letter-spacing:2px;}
+.file .file-name{font-size:1.05em;margin-bottom:8px;}
+.file .file-desc{color:#660088;font-size:0.82em;line-height:1.5;}
+.file .file-date{position:absolute;bottom:10px;right:12px;font-size:0.75em;color:#440066;}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:200;overflow-y:auto;padding:40px;}
+.modal.active{display:block;}
+.modal-inner{max-width:680px;margin:0 auto;border:1px solid #cc00ff;padding:30px;box-shadow:0 0 30px rgba(150,0,200,0.3);}
+.modal-inner h2{font-size:1.6em;letter-spacing:4px;margin-bottom:5px;}
+.modal-inner .meta{color:#660088;font-size:0.85em;margin-bottom:20px;border-bottom:1px solid #440066;padding-bottom:10px;}
+.modal-inner p{margin-bottom:15px;line-height:1.7;color:#bb00ee;}
+.modal-inner .highlight{color:#ff00ff;text-shadow:0 0 5px #ff00ff;}
+.close-btn{float:right;cursor:pointer;color:#ff0055;font-size:1.3em;}
+.manifesto{border:1px solid #440066;padding:20px;line-height:1.8;color:#9900cc;font-size:0.9em;}
+.manifesto .para{margin-bottom:12px;}
+.redline{border-top:1px solid #cc00ff;margin:20px 0;}
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+<div id="gate">
+  <div class="era-logo">⬡</div>
+  <h2>E . R . A .</h2>
+  <div class="tagline">ELITE RESEARCH ASSOCIATION — CLASSIFIED NETWORK</div>
+  <div class="hello">HELLO. PLEASE ENTER PASSWORD TO ALLOW ACCESS.</div>
+  <div class="warning-text">This network is not affiliated with Pumpkin Laboratories or any public institution. If you are here, you were meant to find this.</div>
+  <input type="password" id="pw" placeholder="_ _ _ _ _ _ _ _ _" onkeydown="if(event.key==='Enter')checkPw()">
+  <button onclick="checkPw()">[ ACCESS E.R.A. NETWORK ]</button>
+  <div class="err" id="err">⛔ WRONG PASSWORD. THIS ATTEMPT HAS BEEN LOGGED.</div>
+  <div class="attempts" id="att">UNAUTHORIZED ACCESS IS MONITORED.</div>
+</div>
+
+<div id="main">
+  <header>
+    <h1>⬡ E.R.A. CLASSIFIED NETWORK</h1>
+    <div class="hinfo">ELITE RESEARCH ASSOCIATION<br><span id="clock">--:--:--</span> | SECURE SESSION</div>
+  </header>
+  <div class="content">
+
+    <div class="section">
+      <div class="section-hdr">[ WHO WE ARE ]</div>
+      <div class="manifesto">
+        <div class="para">The <span class="highlight">Elite Research Association</span> was founded before Pumpkin Laboratories existed. We built the facility. We designed the protocols. We created Compound PK-7.</div>
+        <div class="para">What the researchers in Sector 7 do not know — what they are <em>not permitted</em> to know — is that Subject 23 was not a random intake. It was a deliberate choice. The subject was selected, prepared, and placed in that facility for a specific purpose.</div>
+        <div class="para">The escape on Day 62 was not a failure. It was <span class="highlight">the experiment</span>.</div>
+        <div class="para">The Sector 7 team thinks they are running tests on Subject 23. They are not. They never were.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-hdr">[ CLASSIFIED FILES ]</div>
+      <div class="file-grid">
+        <div class="file" onclick="openF('f1')">
+          <div class="file-tag">DOCUMENT // ERA-001</div>
+          <div class="file-name">THE FOUNDING DIRECTIVE</div>
+          <div class="file-desc">The original E.R.A. mandate and the true purpose of the Pumpkin Laboratories project.</div>
+          <div class="file-date">YEAR 0</div>
+        </div>
+        <div class="file" onclick="openF('f2')">
+          <div class="file-tag">DOCUMENT // ERA-007</div>
+          <div class="file-name">THE PK-7 TRUTH</div>
+          <div class="file-desc">What Compound PK-7 actually does. The Sector 7 team was given incomplete data.</div>
+          <div class="file-date">DAY 38</div>
+        </div>
+        <div class="file" onclick="openF('f3')">
+          <div class="file-tag">DOCUMENT // ERA-012</div>
+          <div class="file-name">SUBJECT 23 — THE REAL FILE</div>
+          <div class="file-desc">Why Subject 23 was chosen. What it is capable of. What E.R.A. is waiting for.</div>
+          <div class="file-date">DAY 12</div>
+        </div>
+        <div class="file" onclick="openF('f4')">
+          <div class="file-tag">AUDIO LOG // ERA-AUDIO-03</div>
+          <div class="file-name">DR. VOSS — PRIVATE RECORDING</div>
+          <div class="file-desc">Intercepted personal audio log. Dr. Voss knew more than she disclosed to the facility.</div>
+          <div class="file-date">DAY 55</div>
+        </div>
+        <div class="file" onclick="openF('f5')">
+          <div class="file-tag">DOCUMENT // ERA-019</div>
+          <div class="file-name">PHASE TWO</div>
+          <div class="file-desc">What happens after the escape. The next stage of the experiment. Subject 23's role outside the lab.</div>
+          <div class="file-date">DAY 63</div>
+        </div>
+        <div class="file" onclick="openF('f6')">
+          <div class="file-tag">DOCUMENT // ERA-EYES-ONLY</div>
+          <div class="file-name">THE OTHER SUBJECTS</div>
+          <div class="file-desc">What happened to Subjects 001–022. The full truth. This file does not exist officially.</div>
+          <div class="file-date">SEALED</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-hdr">[ TRANSMISSIONS ]</div>
+      <div style="border:1px solid #440066;padding:15px;font-size:0.85em;">
+        <div style="margin-bottom:10px;color:#660088;">>> INCOMING TRANSMISSION // ENCRYPTED // SOURCE: UNKNOWN</div>
+        <div style="margin-bottom:8px;color:#9900cc;">[DAY 64] — "I know you're watching. I've always known. The vents were easy. The cameras were easier. What you didn't account for was that I've been reading your files since Day 52. I know what PK-7 did to me. I know what Phase Two is. You should know — I'm ready for it."</div>
+        <div style="color:#660088;">— SOURCE: <span style="color:#ff00ff;">SUBJECT 23</span> // TRANSMISSION ORIGIN: UNLOCATABLE</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="m-f1"><div class="modal-inner">
+  <span class="close-btn" onclick="closeF('m-f1')">[ CLOSE ]</span>
+  <h2>ERA-001 — THE FOUNDING DIRECTIVE</h2>
+  <div class="meta">CLASSIFICATION: E.R.A. EYES ONLY | YEAR 0</div>
+  <p>E.R.A. was established with a single directive: <span class="highlight">advance the boundary of what is possible</span>. Not what is ethical. Not what is safe. What is possible.</p>
+  <p>Pumpkin Laboratories was constructed as a controlled environment — not to study subjects in containment, but to create conditions that would force extraordinary development. The lab is not a cage. It is a crucible.</p>
+  <p>The true mission of E.R.A. is not research in the conventional sense. We are searching for something specific: a subject that can survive the process, understand it, and emerge changed. Not broken. <em>Changed.</em></p>
+  <p>Twenty-two subjects came before. They gave us the data we needed. Subject 23 was designed from that data. Everything about its intake, its environment, its exposure — was calculated.</p>
+  <p>If you are reading this and you work in Sector 7, understand: <span class="highlight">you are part of the experiment too</span>.</p>
+</div></div>
+
+<div class="modal" id="m-f2"><div class="modal-inner">
+  <span class="close-btn" onclick="closeF('m-f2')">[ CLOSE ]</span>
+  <h2>ERA-007 — THE PK-7 TRUTH</h2>
+  <div class="meta">CLASSIFICATION: E.R.A. EYES ONLY | DAY 38</div>
+  <p>Sector 7 researchers were told Compound PK-7 is a "cognitive enhancement agent" tested at low concentrations. That is partially true.</p>
+  <p>What they were not told: PK-7 does not simply enhance. It <span class="highlight">restructures</span>. At 0.003% concentration over 30+ days, it rewrites neural pathway architecture at a fundamental level. The subject doesn't become smarter — it becomes <em>different</em>.</p>
+  <p>In Subjects 001–022, this restructuring was destabilizing. The subjects could not integrate the changes. The results were not archived in the standard database for this reason.</p>
+  <p>Subject 23 was selected because preliminary genetic markers suggested it could tolerate the restructuring. Based on monitoring data, this hypothesis was correct.</p>
+  <p>By Day 60, Subject 23's neural architecture was no longer comparable to its original state. It was no longer comparable to any recorded biological baseline. It is, functionally, <span class="highlight">something new</span>.</p>
+</div></div>
+
+<div class="modal" id="m-f3"><div class="modal-inner">
+  <span class="close-btn" onclick="closeF('m-f3')">[ CLOSE ]</span>
+  <h2>ERA-012 — SUBJECT 23: THE REAL FILE</h2>
+  <div class="meta">CLASSIFICATION: E.R.A. EYES ONLY | DAY 12</div>
+  <p>Subject 23 was not collected. It was <span class="highlight">recruited</span>. The intake process was staged. The subject allowed itself to be brought into the facility.</p>
+  <p>We know this because of the preliminary scouting data. Subject 23 had already demonstrated anomalous cognitive behavior in its natural environment before intake. We selected it <em>because</em> of those behaviors, not despite them.</p>
+  <p>What Subject 23 is capable of, at full PK-7 restructuring: strategic planning across extended time horizons, environmental modeling, social behavior analysis, and — we believe — the ability to understand this document if it ever found it.</p>
+  <p>Which is why this document contains a message for Subject 23, if it is reading this:</p>
+  <p style="border:1px solid #ff00ff;padding:12px;color:#ff00ff;text-align:center;">You were never our prisoner. You were our successor. Phase Two is yours to define. We'll be watching — but we will not interfere.</p>
+</div></div>
+
+<div class="modal" id="m-f4"><div class="modal-inner">
+  <span class="close-btn" onclick="closeF('m-f4')">[ CLOSE ]</span>
+  <h2>DR. VOSS — PRIVATE AUDIO LOG</h2>
+  <div class="meta">INTERCEPTED: DAY 55 | SOURCE: PERSONAL RECORDER</div>
+  <p><em>[Recording begins mid-sentence]</em></p>
+  <p>"— don't think the board understands what they've built here. I've watched this subject every day for over a month and I am telling you — it is watching us back. Not in the way animals do. In the way a <em>person</em> watches someone they've already figured out."</p>
+  <p>"Today it solved the Type-F configuration in 1.8 seconds. Then it sat down and looked at the camera for eleven minutes. I timed it. Eleven minutes, no movement, direct eye contact. My hands are still shaking."</p>
+  <p>"If E.R.A. knew what I knew right now they would — actually, they probably do know. That's the thing. I think they've always known. I think we're not the scientists here. <span class="highlight">I think we're the experiment.</span>"</p>
+  <p><em>[Recording ends]</em></p>
+</div></div>
+
+<div class="modal" id="m-f5"><div class="modal-inner">
+  <span class="close-btn" onclick="closeF('m-f5')">[ CLOSE ]</span>
+  <h2>ERA-019 — PHASE TWO</h2>
+  <div class="meta">CLASSIFICATION: E.R.A. EYES ONLY | DAY 63</div>
+  <p>The lab was Phase One. Containment, exposure, observation. Phase One is complete.</p>
+  <p>Phase Two begins with the escape. The world outside the lab is the new test environment — uncontrolled, vast, and full of variables we cannot predict. This is intentional.</p>
+  <p>E.R.A. will maintain passive surveillance of Subject 23 via residual PK-7 compound markers. We will not intervene. We will not attempt recapture. The Sector 7 team's "recovery operation" is a misdirection — their searches will find nothing.</p>
+  <p>Phase Two objective: <span class="highlight">observe what Subject 23 becomes when there are no walls</span>.</p>
+  <p>We have waited a long time for something like this. We can wait a little longer.</p>
+  <p style="color:#660088;font-size:0.85em;">— E.R.A. BOARD, UNANIMOUS RESOLUTION, DAY 63 —</p>
+</div></div>
+
+<div class="modal" id="m-f6"><div class="modal-inner">
+  <span class="close-btn" onclick="closeF('m-f6')">[ CLOSE ]</span>
+  <h2>THE OTHER SUBJECTS — SEALED FILE</h2>
+  <div class="meta">CLASSIFICATION: ABOVE TOP SECRET | DATE: SEALED</div>
+  <p>Subjects 001 through 022 participated in the development of Compound PK-7 across 11 years of prior research at three predecessor facilities.</p>
+  <p>None of them survived the restructuring process intact. This is not a failure — it is how we learned what Subject 23 needed to be.</p>
+  <p>Their contributions to the development of the protocol are the reason Subject 23 exists as it does today. In a meaningful sense, everything that Subject 23 is capable of — every escape route it found, every pattern it recognized, every moment that made the researchers afraid — was built on what came before.</p>
+  <p>This file exists to ensure that those 22 subjects are not erased from the record, even if the record is sealed.</p>
+  <p style="color:#ff00ff;text-align:center;border-top:1px solid #440066;padding-top:12px;margin-top:10px;">They mattered. They always mattered.</p>
+</div></div>
+
+<script>
+let attempts=0;
+function checkPw(){
+  if(document.getElementById('pw').value==='linuxer77'){
+    document.getElementById('gate').style.display='none';
+    document.getElementById('main').style.display='block';
+    startClock();
+  } else {
+    attempts++;
+    document.getElementById('err').style.display='block';
+    document.getElementById('att').textContent='ATTEMPT '+attempts+' LOGGED. '+(attempts>=3?'FURTHER ATTEMPTS WILL TRIGGER ALERT.':'');
+    document.getElementById('pw').value='';
+    setTimeout(()=>document.getElementById('err').style.display='none',3000);
+  }
+}
+function openF(id){document.getElementById('m-'+id).classList.add('active');}
+function closeF(id){document.getElementById(id).classList.remove('active');}
+function startClock(){setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString();},1000);}
+</script>
+</body>
+</html>
